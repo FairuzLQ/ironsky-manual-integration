@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>IronSky SDK — Panduan Manual Integration</title>
+<style>
+  :root{
+    --bg:#0d1117; --bg-soft:#161b22; --bg-card:#1c2230; --border:#2a3140;
+    --text:#e6edf3; --muted:#9aa7b6; --accent:#4f9cff; --accent-2:#7c5cff;
+    --green:#3fb950; --amber:#d29922; --red:#f85149; --code-bg:#0b0f16;
+    --radius:14px; --maxw:1180px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.65;font-size:15.5px;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.86em;
+    background:#222b3a;padding:.12em .42em;border-radius:6px;color:#c9d7ff}
+  h1,h2,h3,h4{line-height:1.25;font-weight:700}
+  h2{font-size:1.75rem;margin:0 0 .3em;letter-spacing:-.5px}
+  h3{font-size:1.3rem;margin:1.6em 0 .5em}
+  h4{font-size:1.02rem;margin:1.4em 0 .4em;color:#cdd8e6}
+
+  .layout{display:flex;max-width:var(--maxw);margin:0 auto;gap:36px;padding:0 22px}
+  .sidebar{width:250px;flex:none;position:sticky;top:0;height:100vh;overflow-y:auto;padding:26px 0 60px}
+  .content{flex:1;min-width:0;padding:26px 0 120px}
+  @media(max-width:900px){
+    .layout{flex-direction:column;gap:0}
+    .sidebar{position:static;height:auto;width:auto;border-bottom:1px solid var(--border);padding-bottom:16px}
+  }
+
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:22px;padding:0 6px}
+  .brand .logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    display:grid;place-items:center;font-weight:800;color:#fff;font-size:15px}
+  .brand b{font-size:15px}.brand span{display:block;font-size:11.5px;color:var(--muted);font-weight:500}
+  .nav a{display:block;padding:7px 12px;border-radius:8px;color:var(--muted);font-size:14px;font-weight:500}
+  .nav a:hover{background:var(--bg-soft);color:var(--text);text-decoration:none}
+  .nav .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#5f6b7a;margin:18px 12px 6px;font-weight:700}
+
+  .hero{background:var(--bg-soft);border:1px solid var(--border);border-radius:var(--radius);padding:34px 32px;margin-bottom:32px}
+  .hero h1{font-size:2.15rem;margin:0 0 .35em;letter-spacing:-1px}
+  .hero p{font-size:1.05rem;color:var(--muted);max-width:74ch;margin:.2em 0}
+  .pill{display:inline-block;background:#22304a;color:#9dc1ff;border:1px solid #33456b;
+    padding:3px 11px;border-radius:999px;font-size:12.5px;font-weight:600;margin:2px 6px 2px 0}
+
+  section{scroll-margin-top:20px;margin-bottom:46px}
+  .card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;margin:16px 0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  .lead{font-size:1.05rem;color:var(--muted)}
+
+  .note{border-left:4px solid var(--accent);background:#12253f;padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0}
+  .warn{border-left:4px solid var(--amber);background:#2a220f;padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0}
+  .ok{border-left:4px solid var(--green);background:#11251a;padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0}
+  .danger{border-left:4px solid var(--red);background:#2a1416;padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0}
+  .note b,.warn b,.ok b,.danger b{color:#fff}
+
+  .steps{counter-reset:step;list-style:none;padding:0;margin:0}
+  .steps>li{position:relative;padding:2px 0 22px 52px;border-left:2px solid var(--border);margin-left:16px}
+  .steps>li:last-child{border-left-color:transparent}
+  .steps>li::before{counter-increment:step;content:counter(step);position:absolute;left:-17px;top:-2px;
+    width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;
+    display:grid;place-items:center;font-size:14px;box-shadow:0 0 0 4px var(--bg)}
+  .steps h4{margin:.1em 0 .3em}
+
+  pre{position:relative;background:var(--code-bg);border:1px solid var(--border);border-radius:10px;
+    padding:14px 0;overflow-x:auto;margin:12px 0 18px;font-size:13.1px;line-height:1.6}
+  pre code{background:none;padding:0;color:#d5e0f0;font-size:inherit;white-space:normal;display:block}
+  .ln{display:block;white-space:pre;min-height:1.25em;padding:0 16px 0 22px;position:relative}
+  .ln.add{background:rgba(63,185,80,.12);border-left:3px solid var(--green);padding-left:19px}
+  .ln.add::before{content:'+';position:absolute;left:6px;color:var(--green);font-weight:700}
+  .tok-c{color:#6a7a8c;font-style:italic}
+  .tok-k{color:#ff7b9c}
+  .tok-s{color:#8ee59a}
+  .tok-f{color:#e3c07b}
+  .tok-n{color:#79c0ff}
+  .copy{position:absolute;top:7px;right:8px;background:#20293a;border:1px solid var(--border);color:var(--muted);
+    font-size:11.5px;padding:4px 9px;border-radius:7px;cursor:pointer;opacity:0;transition:.15s;z-index:2}
+  pre:hover .copy{opacity:1}
+  .copy:hover{color:#fff;border-color:var(--accent)}
+  .fname{display:inline-block;font-size:11.5px;color:#8fb4e8;margin:18px 0 -6px;font-family:ui-monospace,monospace;
+    background:#131b28;border:1px solid var(--border);border-bottom:none;padding:5px 12px;border-radius:8px 8px 0 0}
+  .fname+pre{border-top-left-radius:0;margin-top:0}
+  .badge{display:inline-block;font-size:11px;font-weight:700;color:#8ee59a;background:#12251a;
+    border:1px solid #1f7a3a;border-radius:6px;padding:2px 8px;margin-left:8px}
+  .legend{display:flex;flex-wrap:wrap;gap:20px;align-items:center;font-size:13px;color:var(--muted);
+    background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:10px 16px;margin:6px 0 20px}
+  .legend .sw{display:inline-block;width:26px;height:14px;border-radius:3px;background:rgba(63,185,80,.14);
+    border-left:3px solid var(--green);margin-right:7px;vertical-align:-2px;position:relative}
+  .legend .sw::before{content:'+';position:absolute;left:3px;top:-3px;color:var(--green);font-weight:700;font-size:12px}
+
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px;border-bottom:1px solid var(--border);padding-bottom:14px}
+  .tab{background:var(--bg-soft);border:1px solid var(--border);color:var(--muted);padding:9px 16px;
+    border-radius:10px;cursor:pointer;font-size:14px;font-weight:600;transition:.15s}
+  .tab:hover{color:var(--text)}
+  .tab.active{background:var(--accent);color:#fff;border-color:transparent}
+  .panel{display:none;animation:fade .25s ease}
+  .panel.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px;overflow:hidden;border-radius:10px}
+  th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--border)}
+  thead th{background:var(--bg-soft);font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  tbody tr:hover{background:#1a2130}
+  .yes{color:var(--green);font-weight:700}.no{color:var(--red);font-weight:700}
+  .api{font-size:13px}.api td{padding:8px 12px;vertical-align:top}
+  .api td:first-child{white-space:nowrap;color:#e3c07b;font-family:ui-monospace,monospace;font-size:12.5px}
+
+  .kbd{background:#20293a;border:1px solid #384457;border-bottom-width:2px;border-radius:6px;padding:1px 7px;font-size:12.5px;font-family:ui-monospace,monospace}
+  .foot{color:var(--muted);font-size:13px;text-align:center;border-top:1px solid var(--border);padding-top:22px;margin-top:40px}
+  .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+  .flow .b{background:var(--bg-soft);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600}
+  .flow .ar{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">IS</div>
+      <div><b>IronSky SDK</b><span>Manual Integration Guide</span></div>
+    </div>
+    <nav class="nav">
+      <a href="#overview">Overview</a>
+      <a href="#konsep">Konsep SDK &amp; Key</a>
+      <a href="#alur">Alur Umum</a>
+      <div class="lbl">Per Framework</div>
+      <a href="#fw" onclick="showTab('kotlin')">Android — Kotlin</a>
+      <a href="#fw" onclick="showTab('java')">Android — Java</a>
+      <a href="#fw" onclick="showTab('flutter')">Flutter</a>
+      <a href="#fw" onclick="showTab('rn')">React Native</a>
+      <a href="#fw" onclick="showTab('ios')">iOS — Swift</a>
+      <div class="lbl">Referensi</div>
+      <a href="#temuan">Temuan Penting</a>
+      <a href="#status">Status Verifikasi</a>
+      <a href="#payload">Event Payload</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <div class="hero">
+      <h1>Manual Integration IronSky SDK</h1>
+      <p>Panduan memasang SecIron IronSky Monitoring SDK di lima stack: Android (Kotlin &amp; Java),
+      Flutter, React Native, dan iOS (Swift). Setiap contoh menampilkan file lengkap, dengan
+      <b>baris yang perlu ditambahkan disorot</b> supaya jelas mana kode bawaan project dan mana kode integrasi.</p>
+      <div style="margin-top:14px">
+        <span class="pill">SDK everisk 5.x</span>
+        <span class="pill">App ID &amp; key per aplikasi</span>
+        <span class="pill">5/5 framework terverifikasi</span>
+      </div>
+    </div>
+
+    <section id="overview">
+      <h2>Overview</h2>
+      <p class="lead">Pola integrasi sama di semua framework: masukkan binary SDK ke dalam project,
+      daftarkan license key, pasang callback event risiko, set user id, lalu panggil inisialisasi.
+      Yang berbeda hanya cara memasukkan binary dan bahasa API-nya.</p>
+      <div class="grid">
+        <div class="card"><h4>Satu SDK, lima stack</h4><p style="color:var(--muted);margin:0">
+          Android native memakai AAR. Flutter dan React Native menginisialisasi SDK di sisi native lalu
+          dijembatani ke Dart/JS. iOS memakai <code>.xcframework</code>.</p></div>
+        <div class="card"><h4>Inti tetap di native</h4><p style="color:var(--muted);margin:0">
+          Untuk Flutter dan React Native, SDK diinisialisasi di kode native (Kotlin/Obj-C). Layer JS/Dart
+          hanya memanggil <code>setUserId</code> lewat channel atau native module.</p></div>
+        <div class="card"><h4>Sudah diverifikasi</h4><p style="color:var(--muted);margin:0">
+          Semua kode di sini dijalankan nyata di emulator/simulator: init bernilai <code>true</code>,
+          user id tercatat di dashboard, dan pop-up risiko muncul.</p></div>
+      </div>
+    </section>
+
+    <section id="konsep">
+      <h2>Konsep SDK &amp; License Key</h2>
+      <div class="note"><b>SDK bersifat app-specific.</b> License key terikat ke satu aplikasi yang
+      Anda daftarkan di SecIron (per App ID dan package/bundle id). Setiap aplikasi punya
+      <b>App ID dan key sendiri, berbeda untuk Android dan iOS</b>, dan tidak bisa ditukar.</div>
+      <div class="warn"><b>Ganti dengan milik Anda.</b> Semua contoh di halaman ini memakai App ID demo SecIron
+      (Android <code>1141</code>, iOS <code>1142</code>) beserta key demonya. Saat integrasi di aplikasi Anda,
+      pakai App ID dan key hasil registrasi aplikasi Anda sendiri di dashboard SecIron.</div>
+      <div class="danger"><b>Jika <code>initAppsecEverisk</code> mengembalikan <code>false</code></b> (Android) atau
+      SDK diam, penyebab paling umum adalah key salah atau package/bundle id tidak cocok dengan yang Anda daftarkan.</div>
+      <table>
+        <thead><tr><th>Platform</th><th>Binary SDK</th><th>Resource</th><th>Key</th><th>API class</th></tr></thead>
+        <tbody>
+          <tr><td>Android</td><td><code>appsec-sdk-release-public-5.x.aar</code></td><td>—</td><td>key Android Anda (contoh: App ID 1141)</td><td><code>RiskStubAPI</code></td></tr>
+          <tr><td>iOS</td><td><code>RiskManage.xcframework</code></td><td><code>EveriskResource.bundle</code></td><td>key iOS Anda (contoh: App ID 1142)</td><td><code>RiskStub</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="alur">
+      <h2>Alur Umum</h2>
+      <p class="lead">Semua framework mengikuti tujuh langkah ini. Kode spesifik ada di tab masing-masing.</p>
+      <ol class="steps">
+        <li><h4>Pastikan project original jalan dulu</h4>Build dan run app tanpa SDK. Ini memisahkan masalah: jika nanti error, penyebabnya pasti dari integrasi.</li>
+        <li><h4>Siapkan SDK dan key</h4>Ambil binary SDK dan license key sesuai platform dari SecIron.</li>
+        <li><h4>Masukkan SDK ke dalam project</h4>Buat folder (misalnya <code>libs/</code>) dan copy fisik binary ke situ, bukan menambahkan sebagai reference.</li>
+        <li><h4>Konfigurasi build</h4>Daftarkan binary di Gradle (Android) atau embed di Xcode (iOS), set <code>minSdk</code>/deployment target.</li>
+        <li><h4>Manifest atau bridging</h4>Android: tambahkan <code>&lt;queries&gt;</code>. iOS: buat bridging header.</li>
+        <li><h4>Tulis kode integrasi</h4>Pasang callback dan set user id sebelum inisialisasi, lalu init paling akhir.</li>
+        <li><h4>Run dan verifikasi</h4>Cek Logcat/Console (init true, event masuk, pop-up) dan cek device di dashboard IronSky.</li>
+      </ol>
+      <div class="warn"><b>Urutan pemanggilan wajib diikuti:</b>
+        <div class="flow" style="margin-top:8px">
+          <span class="b">registerService / callback</span><span class="ar">&rarr;</span>
+          <span class="b">setUserId</span><span class="ar">&rarr;</span>
+          <span class="b">initAppsecEverisk (terakhir)</span>
+        </div>
+        Jika <code>registerService</code> dipanggil setelah init, di beberapa kondisi ia gagal
+        (return <code>false</code>) sehingga pop-up tidak muncul. <code>setUserId</code> dipanggil sebelum init
+        agar device yang terdaftar di dashboard sudah membawa user id sejak upload pertama.</div>
+    </section>
+
+    <section id="fw">
+      <h2>Panduan Per Framework</h2>
+      <div class="tabs">
+        <div class="tab active" data-tab="kotlin" onclick="showTab('kotlin')">Android · Kotlin</div>
+        <div class="tab" data-tab="java" onclick="showTab('java')">Android · Java</div>
+        <div class="tab" data-tab="flutter" onclick="showTab('flutter')">Flutter</div>
+        <div class="tab" data-tab="rn" onclick="showTab('rn')">React Native</div>
+        <div class="tab" data-tab="ios" onclick="showTab('ios')">iOS · Swift</div>
+      </div>
+      <div class="legend"><span><span class="sw"></span>Baris bertanda ini adalah kode yang perlu Anda tambahkan.</span>
+        <span>Baris lain adalah kode bawaan project yang sudah ada.</span></div>
+
+      <!-- ===================== KOTLIN ===================== -->
+      <div class="panel active" id="p-kotlin">
+        <h3>Android Native — Kotlin</h3>
+        <p>IDE Android Studio. API class <code>RiskStubAPI</code> dari AAR.</p>
+        <table class="api">
+          <tr><td>initAppsecEverisk(ctx, key)</td><td>Mulai SDK. Mengembalikan <code>Boolean</code> (true = sukses).</td></tr>
+          <tr><td>initEventResponse(ctx)</td><td>Mengaktifkan pop-up/alert-dialog bawaan untuk event <code>responseType=1</code>.</td></tr>
+          <tr><td>registerService(cb, Type, cred)</td><td>Mendaftarkan callback. <code>Type.RISKEVENT</code> = event risiko, <code>Type.DEVINFO</code> = fingerprint device.</td></tr>
+          <tr><td>setUserId(ctx, id)</td><td>Menandai device/sesi dengan user id.</td></tr>
+        </table>
+
+        <ol class="steps">
+          <li><h4>Pastikan project original jalan</h4>Buka di Android Studio, Gradle sync, Run. App tanpa SDK jalan tanpa error.</li>
+          <li><h4>Copy AAR ke <code>app/libs/</code></h4>Buat folder <code>app/libs/</code>, copy fisik file <code>.aar</code> ke dalamnya.</li>
+
+          <li><h4>Gradle — tambahkan baris berikut</h4>
+            <div class="fname">app/build.gradle.kts</div>
+<pre><code class="lang-kotlin">android {
+    namespace = "com.seciron.demo.kotlin"
+    compileSdk = 34
+    defaultConfig {
+        applicationId = "com.seciron.demo.kotlin"  // harus cocok dgn yg didaftarkan SecIron
+»        minSdk = 21                                 // syarat minimum SDK
+        targetSdk = 34
+    }
+»    buildFeatures { viewBinding = true }
+}
+
+dependencies {
+»    // Ambil semua .aar/.jar di folder libs (copy fisik, bukan reference)
+»    implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.aar", "*.jar"))))
+    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("com.google.android.material:material:1.12.0")
+}</code></pre>
+            <div class="fname">settings.gradle.kts</div>
+<pre><code class="lang-kotlin">dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+»        flatDir { dirs("app/libs") }   // agar .aar di libs bisa di-resolve
+    }
+}</code></pre>
+          </li>
+
+          <li><h4>Manifest — tambahkan blok <code>&lt;queries&gt;</code></h4>
+            <div class="fname">app/src/main/AndroidManifest.xml</div>
+<pre><code class="lang-xml">&lt;manifest xmlns:android="http://schemas.android.com/apk/res/android"&gt;
+
+»    &lt;!-- Untuk deteksi side-load/malware (package visibility, Android 11+).
+»         Permission INTERNET/lokasi/network tidak perlu ditulis; sudah dibawa AAR. --&gt;
+»    &lt;queries&gt;
+»        &lt;intent&gt;
+»            &lt;action android:name="android.intent.action.MAIN" /&gt;
+»        &lt;/intent&gt;
+»        &lt;intent&gt;
+»            &lt;action android:name="android.intent.action.SENDTO" /&gt;
+»            &lt;data android:mimeType="*/*" /&gt;
+»        &lt;/intent&gt;
+»    &lt;/queries&gt;
+
+    &lt;application&gt;
+        &lt;activity android:name=".MainActivity" android:exported="true"&gt; ... &lt;/activity&gt;
+    &lt;/application&gt;
+&lt;/manifest&gt;</code></pre>
+          </li>
+
+          <li><h4>File konfigurasi key <span class="badge">file baru</span></h4>
+            <div class="fname">IronSkyConfig.kt</div>
+<pre><code class="lang-kotlin" data-new>package com.seciron.demo.kotlin
+
+object IronSkyConfig {
+    // Android license key — GANTI dengan key aplikasi Anda.
+    // (contoh ini App ID 1141 = demo SecIron)
+    const val IRONSKY_KEY: String =
+        "+a88XBOU/bvfk6al7Slieuq62OC18XTXCmhLmYa42CJlxzlksqIx9TYCwp/lBWBl..." // (dipotong)
+
+    // User id yang mau diasosiasikan ke device/sesi ini di IronSky.
+    const val DEMO_USER_ID: String = "user_id_android_kotlin"
+}</code></pre>
+          </li>
+
+          <li><h4>MainActivity — baris hijau adalah tambahan integrasi</h4>
+            <div class="fname">MainActivity.kt</div>
+<pre><code class="lang-kotlin">package com.seciron.demo.kotlin
+
+import android.os.Bundle
+»import android.util.Log
+»import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+»import com.appsec.everisk.core.CallBack
+»import com.appsec.everisk.core.RiskStubAPI
+»import com.appsec.everisk.core.Type
+import com.seciron.demo.kotlin.databinding.ActivityMainBinding
+»import org.json.JSONObject
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityMainBinding
+
+»    companion object {
+»        private const val TAG = "IronSky"
+»        @Volatile var DEVINFO: JSONObject? = null   // device info terakhir dari SDK
+»    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+»        // Urutan: callback -> setUserId -> init (init paling akhir)
+»        RiskStubAPI.setDebug(true)              // verbose log (diagnostik)
+»        registerSecurityEventCallback()         // 1. dengarkan event risiko
+»        registerDeviceInfoCallback()            // 2. tangkap DEVINFO
+»        setUserId(IronSkyConfig.DEMO_USER_ID)   // 3. set user id
+»        initializeRiskStubAPI()                 // 4. mulai SDK
+    }
+
+»    // Step 1 — terima event risiko dari rule engine.
+»    private fun registerSecurityEventCallback() {
+»        RiskStubAPI.initEventResponse(this)     // aktifkan pop-up bawaan
+»        RiskStubAPI.registerService(object : CallBack {
+»            override fun onResult(type: Type, result: Any) {
+»                val json = result as? JSONObject ?: return
+»                Log.d(TAG, "ruleengine onReceive: ${json.optString("key")}")
+»                // Tangani respons di sini: kirim ke backend, blok layar, dsb.
+»            }
+»        }, Type.RISKEVENT, 0.5)
+»    }
+
+»    // Step 2 — tangkap device fingerprint (DEVINFO).
+»    private fun registerDeviceInfoCallback() {
+»        RiskStubAPI.registerService(object : CallBack {
+»            override fun onResult(type: Type, result: Any) {
+»                val json = result as? JSONObject ?: return
+»                DEVINFO = json
+»                Log.d(TAG, "DEVINFO udid=${json.optString("udid")}")
+»            }
+»        }, Type.DEVINFO, 0.5)
+»    }
+
+»    // Step 3 — set user id kustom.
+»    private fun setUserId(userId: String): String? = try {
+»        RiskStubAPI.setUserId(this, userId)
+»        "Success"
+»    } catch (e: Exception) {
+»        Log.e(TAG, "Error setting user ID", e); null
+»    }
+
+»    // Step 4 — mulai SDK, SETELAH callback terdaftar.
+»    private fun initializeRiskStubAPI() {
+»        val isInit = RiskStubAPI.initAppsecEverisk(this, IronSkyConfig.IRONSKY_KEY)
+»        Log.d(TAG, "is init everisk: $isInit")
+»    }
+}</code></pre>
+          </li>
+
+          <li><h4>Run dan verifikasi (Logcat, filter <code>IronSky</code>)</h4>
+<pre><code class="lang-bash">IronSky  is init everisk: true
+IronSky  DEVINFO udid=...
+IronSky  ruleengine onReceive: event_unofficial_source</code></pre>
+            Pop-up risiko muncul di layar. Device tampil di dashboard dengan user id <code>user_id_android_kotlin</code>.</li>
+        </ol>
+      </div>
+
+      <!-- ===================== JAVA ===================== -->
+      <div class="panel" id="p-java">
+        <h3>Android Native — Java</h3>
+        <p>Gradle, <code>&lt;queries&gt;</code>, dan verifikasi Logcat sama seperti tab Kotlin. Berikut kode integrasinya.</p>
+
+        <div class="fname">IronSkyConfig.java <span class="badge">file baru</span></div>
+<pre><code class="lang-java" data-new>package com.seciron.demo.java;
+
+public final class IronSkyConfig {
+    private IronSkyConfig() {}
+
+    // Android license key — GANTI dengan key aplikasi Anda (contoh: App ID 1141 demo).
+    public static final String IRONSKY_KEY =
+        "+a88XBOU/bvfk6al7Slieuq62OC18XTXCmhLmYa42CJlxzlksqIx9TYCwp/..."; // (dipotong)
+
+    public static final String DEMO_USER_ID = "user_id_android_java";
+}</code></pre>
+
+        <div class="fname">MainActivity.java (baris hijau = tambahan)</div>
+<pre><code class="lang-java">package com.seciron.demo.java;
+
+import android.os.Bundle;
+»import android.util.Log;
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AppCompatActivity;
+»import com.appsec.everisk.core.CallBack;
+»import com.appsec.everisk.core.RiskStubAPI;
+»import com.appsec.everisk.core.Type;
+import com.seciron.demo.java.databinding.ActivityMainBinding;
+»import org.json.JSONObject;
+
+public class MainActivity extends AppCompatActivity {
+
+»    private static final String TAG = "IronSky";
+»    public static JSONObject DEVINFO;
+
+    private ActivityMainBinding binding;
+
+    @Override
+    protected void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        binding = ActivityMainBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
+»        RiskStubAPI.setDebug(true);
+»        registerSecurityEventCallback();          // 1
+»        registerDeviceInfoCallback();             // 2
+»        setUserId(IronSkyConfig.DEMO_USER_ID);    // 3
+»        initializeRiskStubAPI();                  // 4 (paling akhir)
+    }
+
+»    private void registerSecurityEventCallback() {
+»        RiskStubAPI.initEventResponse(this);
+»        RiskStubAPI.registerService(new CallBack() {
+»            @Override public void onResult(Type type, Object result) {
+»                if (!(result instanceof JSONObject)) return;
+»                JSONObject json = (JSONObject) result;
+»                Log.d(TAG, "ruleengine onReceive: " + json.optString("key"));
+»            }
+»        }, Type.RISKEVENT, 0.5);
+»    }
+
+»    private void registerDeviceInfoCallback() {
+»        RiskStubAPI.registerService(new CallBack() {
+»            @Override public void onResult(Type type, Object result) {
+»                if (!(result instanceof JSONObject)) return;
+»                DEVINFO = (JSONObject) result;
+»                Log.d(TAG, "DEVINFO udid=" + DEVINFO.optString("udid"));
+»            }
+»        }, Type.DEVINFO, 0.5);
+»    }
+
+»    private String setUserId(String userId) {
+»        try { RiskStubAPI.setUserId(this, userId); return "Success"; }
+»        catch (Exception e) { Log.e(TAG, "Error setting user ID", e); return null; }
+»    }
+
+»    private void initializeRiskStubAPI() {
+»        boolean isInit = RiskStubAPI.initAppsecEverisk(this, IronSkyConfig.IRONSKY_KEY);
+»        Log.d(TAG, "is init everisk: " + isInit);
+»    }
+}</code></pre>
+      </div>
+
+      <!-- ===================== FLUTTER ===================== -->
+      <div class="panel" id="p-flutter">
+        <h3>Flutter</h3>
+        <p>SDK diinisialisasi di native (Kotlin di Android, Swift di iOS). Dart memanggil <code>setUserId</code>
+        via MethodChannel <code>com.seciron.demo.flutter/channel</code>.</p>
+
+        <ol class="steps">
+          <li><h4>Project original jalan</h4><code>flutter pub get</code> lalu <code>flutter run</code>. App default jalan.</li>
+          <li><h4>Taruh SDK</h4>Android: copy <code>.aar</code> ke <code>android/app/libs/</code>. iOS: copy
+            <code>RiskManage.xcframework</code> dan <code>EveriskResource.bundle</code> ke <code>ios/</code>.</li>
+
+          <li><h4>Gradle Android — tambahkan baris berikut</h4>
+            <div class="fname">android/app/build.gradle.kts</div>
+<pre><code class="lang-kotlin">android {
+    namespace = "com.seciron.demo.ironsky_flutter_demo"
+    compileSdk = flutter.compileSdkVersion
+»    ndkVersion = "27.1.12297006"   // pin NDK valid (lihat Temuan Penting)
+    defaultConfig {
+        applicationId = "com.seciron.demo.ironsky_flutter_demo"
+»        minSdk = 21
+    }
+}
+
+»repositories {
+»    flatDir { dirs("libs") }
+»}
+»dependencies {
+»    implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.aar", "*.jar"))))
+»}</code></pre>
+            Tambahkan juga blok <code>&lt;queries&gt;</code> (MAIN + SENDTO) di AndroidManifest, sama seperti tab Kotlin.</li>
+
+          <li><h4>Native host + MethodChannel</h4>
+            <div class="fname">android/app/src/main/kotlin/.../MainActivity.kt (baris hijau = tambahan)</div>
+<pre><code class="lang-kotlin">package com.seciron.demo.ironsky_flutter_demo
+
+import android.os.Bundle
+»import android.util.Log
+»import com.appsec.everisk.core.CallBack
+»import com.appsec.everisk.core.RiskStubAPI
+»import com.appsec.everisk.core.Type
+import io.flutter.embedding.android.FlutterActivity
+»import io.flutter.embedding.engine.FlutterEngine
+»import io.flutter.plugin.common.MethodChannel
+»import org.json.JSONObject
+
+class MainActivity : FlutterActivity() {
+
+»    companion object {
+»        private const val TAG = "IronSky"
+»        private const val CHANNEL = "com.seciron.demo.flutter/channel"
+»        private const val IRONSKY_KEY = "+a88XBOU/bvfk6al7Slieuq62OC18XTX..." // GANTI dgn key Anda (contoh App ID 1141)
+»    }
+
+»    override fun onCreate(savedInstanceState: Bundle?) {
+»        super.onCreate(savedInstanceState)
+»        RiskStubAPI.setDebug(true)
+»        registerSecurityEventCallback()
+»        initializeRiskStubAPI()
+»    }
+
+»    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+»        super.configureFlutterEngine(flutterEngine)
+»        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
+»            .setMethodCallHandler { call, result ->
+»                if (call.method == "setIronSkyUserID") {
+»                    val userID = call.argument&lt;String&gt;("userID")
+»                    RiskStubAPI.setUserId(this, userID)
+»                    result.success("UserID $userID set on Android")
+»                } else result.notImplemented()
+»            }
+»    }
+
+»    private fun registerSecurityEventCallback() {
+»        RiskStubAPI.initEventResponse(this)
+»        RiskStubAPI.registerService(object : CallBack {
+»            override fun onResult(type: Type, result: Any) {
+»                val json = result as? JSONObject ?: return
+»                Log.d(TAG, "ruleengine onReceive: ${json.optString("key")}")
+»            }
+»        }, Type.RISKEVENT, 0.5)
+»    }
+
+»    private fun initializeRiskStubAPI() {
+»        val isInit = RiskStubAPI.initAppsecEverisk(this, IRONSKY_KEY)
+»        Log.d(TAG, "is init everisk: $isInit")
+»    }
+}</code></pre>
+          </li>
+
+          <li><h4>Sisi Dart</h4>
+            <div class="fname">lib/main.dart (baris hijau = tambahan)</div>
+<pre><code class="lang-dart">import 'package:flutter/material.dart';
+»import 'package:flutter/services.dart';
+
+»// Nama channel HARUS sama dengan yang didaftarkan di native (MainActivity.kt / AppDelegate.swift).
+»const MethodChannel _channel = MethodChannel('com.seciron.demo.flutter/channel');
+
+»Future&lt;String&gt; setIronSkyUserID(String userId) async {
+»  try {
+»    final String result = await _channel.invokeMethod('setIronSkyUserID', {'userID': userId});
+»    debugPrint('IronSky setUserID result: $result');
+»    return result;
+»  } on PlatformException catch (e) {
+»    return 'Error: ${e.message}';
+»  }
+»}
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+»  // SDK diinisialisasi di native; di sini cukup push user id ke native.
+»  await setIronSkyUserID('user_id_flutter');
+  runApp(const MyApp());
+}</code></pre>
+          </li>
+
+          <li><h4>Run dan verifikasi (Android)</h4>
+<pre><code class="lang-bash">IronSky : is init everisk: true
+flutter : IronSky setUserID result: UserID user_id_flutter set on Android
+IronSky : ruleengine onReceive: event_...</code></pre>
+            Pop-up risiko muncul; device tampil di dashboard dengan user id <code>user_id_flutter</code>.</li>
+        </ol>
+        <div class="note">Sisi iOS mengikuti pola tab iOS · Swift (Embed &amp; Sign xcframework + bridging header,
+        panggil <code>RiskStub.setUserID</code> di handler channel). Di demo ini yang diverifikasi jalan adalah sisi Android.</div>
+      </div>
+
+      <!-- ===================== REACT NATIVE ===================== -->
+      <div class="panel" id="p-rn">
+        <h3>React Native <span style="font-size:.7em;color:var(--muted)">(RN 0.86, New Architecture aktif)</span></h3>
+        <p>SDK diinisialisasi di native. JS memanggil <code>setUserId</code> lewat Native Module <code>IronskyUserModule</code>.</p>
+        <div class="danger"><b>Poin kritikal:</b> panggil <code>registerService</code> <b>sebelum</b> <code>initAppsecEverisk</code>.
+        Jika setelah init, <code>registerService</code> mengembalikan <code>false</code> sehingga callback dan dialog receiver
+        tidak ter-attach (<code>broadCastRiskEvent,callbacks:0</code>) dan pop-up tidak muncul.</div>
+
+        <ol class="steps">
+          <li><h4>Project original jalan</h4><code>npm install</code>, <code>npm start</code> (Metro), lalu <code>npx react-native run-android</code>.</li>
+          <li><h4>Taruh SDK + Gradle</h4>Copy <code>.aar</code> ke <code>android/app/libs/</code>.
+            <div class="fname">android/app/build.gradle (baris hijau = tambahan)</div>
+<pre><code class="lang-groovy">android {
+»    defaultConfig { minSdkVersion 21 }
+}
+»repositories {
+»    flatDir { dirs 'libs' }
+»}
+dependencies {
+»    implementation fileTree(dir: "libs", include: ["*.aar"])
+}</code></pre>
+            Tambahkan juga blok <code>&lt;queries&gt;</code> (MAIN + SENDTO) di AndroidManifest.</li>
+
+          <li><h4>Native Module <span class="badge">file baru</span></h4>
+            <div class="fname">android/app/src/main/java/com/ironskyrndemo/IronSkyUserModule.kt</div>
+<pre><code class="lang-kotlin" data-new>package com.ironskyrndemo
+
+import com.appsec.everisk.core.RiskStubAPI
+import com.facebook.react.bridge.ReactApplicationContext
+import com.facebook.react.bridge.ReactContextBaseJavaModule
+import com.facebook.react.bridge.ReactMethod
+import com.facebook.react.bridge.Promise
+
+// Native Module yang mengekspos setUserId ke JavaScript.
+// Dipanggil dari JS: NativeModules.IronskyUserModule.setUserId(id)
+class IronskyUserModule(private val reactContext: ReactApplicationContext) :
+    ReactContextBaseJavaModule(reactContext) {
+
+    override fun getName(): String = "IronskyUserModule"
+
+    @ReactMethod
+    fun setUserId(userId: String, promise: Promise) {
+        try {
+            RiskStubAPI.setUserId(reactContext, userId)
+            promise.resolve("Success: $userId")
+        } catch (e: Exception) {
+            promise.reject("Error", e.message)
+        }
+    }
+}</code></pre>
+            <div class="fname">android/app/src/main/java/com/ironskyrndemo/IronSkyUserPackage.kt</div>
+<pre><code class="lang-kotlin" data-new>package com.ironskyrndemo
+
+import com.facebook.react.ReactPackage
+import com.facebook.react.bridge.NativeModule
+import com.facebook.react.bridge.ReactApplicationContext
+import com.facebook.react.uimanager.ViewManager
+
+class IronskyUserPackage : ReactPackage {
+    override fun createNativeModules(reactContext: ReactApplicationContext): List&lt;NativeModule&gt; =
+        listOf(IronskyUserModule(reactContext))
+    override fun createViewManagers(reactContext: ReactApplicationContext): List&lt;ViewManager&lt;*, *&gt;&gt; =
+        emptyList()
+}</code></pre>
+            <div class="fname">android/app/src/main/java/com/ironskyrndemo/MainApplication.kt (bagian getPackages)</div>
+<pre><code class="lang-kotlin">override fun getPackages(): List&lt;ReactPackage&gt; =
+    PackageList(this).packages.apply {
+»        add(IronskyUserPackage())   // daftarkan native module IronSky
+    }</code></pre>
+          </li>
+
+          <li><h4>Inisialisasi SDK di MainActivity (urutan penting)</h4>
+            <div class="fname">android/app/src/main/java/com/ironskyrndemo/MainActivity.kt</div>
+<pre><code class="lang-kotlin">package com.ironskyrndemo
+
+import android.os.Bundle
+»import android.util.Log
+»import com.appsec.everisk.core.CallBack
+»import com.appsec.everisk.core.RiskStubAPI
+»import com.appsec.everisk.core.Type
+import com.facebook.react.ReactActivity
+import com.facebook.react.ReactActivityDelegate
+import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
+import com.facebook.react.defaults.DefaultReactActivityDelegate
+»import org.json.JSONObject
+
+class MainActivity : ReactActivity() {
+
+»    companion object {
+»        private const val TAG = "IronSky"
+»        private const val IRONSKY_KEY = "+a88XBOU/bvfk6al7Slieuq62OC18XTX..." // GANTI dgn key Anda (contoh App ID 1141)
+»        private const val DEFAULT_USER_ID = "user_id_react_native"
+»    }
+
+    override fun getMainComponentName(): String = "IronSkyRNDemo"
+
+»    override fun onCreate(savedInstanceState: Bundle?) {
+»        super.onCreate(savedInstanceState)
+»        RiskStubAPI.setDebug(true)
+»        // WAJIB urutan ini di dalam ReactActivity:
+»        registerSecurityEventCallback()                     // 1. sebelum init
+»        RiskStubAPI.setUserId(this, DEFAULT_USER_ID)        // 2. sebelum init -> dashboard
+»        initializeRiskStubAPI()                             // 3. init paling akhir
+»    }
+
+»    private fun initializeRiskStubAPI() {
+»        val isInit = RiskStubAPI.initAppsecEverisk(this, IRONSKY_KEY)
+»        Log.d(TAG, "is init everisk: $isInit")
+»    }
+
+»    private fun registerSecurityEventCallback() {
+»        RiskStubAPI.initEventResponse(this)   // aktifkan pop-up risiko bawaan
+»        val ok = RiskStubAPI.registerService(object : CallBack {
+»            override fun onResult(type: Type, result: Any) {
+»                val json = result as? JSONObject ?: return
+»                Log.d(TAG, "ruleengine onReceive: ${json.optString("key")}")
+»            }
+»        }, Type.RISKEVENT, 0.5)
+»        Log.d(TAG, "registerService(RISKEVENT) attached: $ok")   // harus true
+»    }
+
+    override fun createReactActivityDelegate(): ReactActivityDelegate =
+        DefaultReactActivityDelegate(this, mainComponentName, fabricEnabled)
+}</code></pre>
+          </li>
+
+          <li><h4>Panggil dari JS</h4>
+            <div class="fname">App.tsx (baris hijau = tambahan)</div>
+<pre><code class="lang-tsx">import React, {useEffect, useState} from 'react';
+import {NativeModules, SafeAreaView, Text, TextInput, Button, View} from 'react-native';
+
+»// Native module dari IronskyUserPackage (Android) / IronskyUserModule.m (iOS).
+»const {IronskyUserModule} = NativeModules;
+
+function App(): React.JSX.Element {
+  const [userId, setUserId] = useState('user_id_react_native');
+  const [status, setStatus] = useState('Ready');
+
+»  const applyUserId = async () => {
+»    try {
+»      const message: string = await IronskyUserModule.setUserId(userId);
+»      console.log('IronSky:', message);
+»      setStatus(message);
+»    } catch (e: any) {
+»      setStatus(`Error: ${e?.message ?? e}`);
+»    }
+»  };
+
+»  useEffect(() => { applyUserId(); }, []);   // push user id saat mount
+
+  return (
+    &lt;SafeAreaView&gt;
+      &lt;Text&gt;Status: {status}&lt;/Text&gt;
+      &lt;TextInput value={userId} onChangeText={setUserId} autoCapitalize="none" /&gt;
+»      &lt;Button title="Set USER_ID" onPress={applyUserId} /&gt;
+    &lt;/SafeAreaView&gt;
+  );
+}
+export default App;</code></pre>
+          </li>
+
+          <li><h4>Run dan verifikasi</h4>
+<pre><code class="lang-bash">IronSky       : registerService(RISKEVENT) attached: true
+IronSky       : is init everisk: true
+ReactNativeJS : 'IronSky:', 'Success: user_id_react_native'
+Controller .callback: broadCastRiskEvent,callbacks:1     # (bukan :0)</code></pre>
+          </li>
+        </ol>
+        <div class="warn"><b>Jebakan install:</b> APK RN debug berukuran ~124MB. <code>adb install</code> bisa gagal diam-diam
+        dengan <code>INSTALL_FAILED_INSUFFICIENT_STORAGE</code> ketika <code>/data</code> emulator penuh; emulator lalu
+        menjalankan APK lama sehingga perubahan kode seolah tidak terpakai. Pastikan output install adalah <code>Success</code>.</div>
+      </div>
+
+      <!-- ===================== iOS ===================== -->
+      <div class="panel" id="p-ios">
+        <h3>iOS Native — Swift</h3>
+        <p>IDE Xcode. API class <code>RiskStub</code> dari <code>RiskManage.xcframework</code>.</p>
+        <div class="danger"><b>Bridging header wajib.</b> Framework tidak punya Swift module map, jadi
+        <code>import RiskManage</code> gagal. Akses <code>RiskStub</code> lewat bridging header
+        <code>#import &lt;RiskManage/RiskStub.h&gt;</code>.</div>
+
+        <ol class="steps">
+          <li><h4>Project original jalan</h4>Buat/buka app iOS (Swift, UIKit), Run ke Simulator, jalan tanpa error.</li>
+          <li><h4>Masukkan SDK (di dalam project, bukan reference)</h4>
+            Drag <code>RiskManage.xcframework</code>, centang Copy items if needed, set <b>Embed &amp; Sign</b> di
+            General &rarr; Frameworks, Libraries, and Embedded Content. Drag <code>EveriskResource.bundle</code>,
+            pastikan masuk Build Phases &rarr; Copy Bundle Resources.</li>
+
+          <li><h4>Bridging header <span class="badge">file baru</span></h4>
+            <div class="fname">IronSkySwiftDemo-Bridging-Header.h</div>
+<pre><code class="lang-objc" data-new>// Bridging header — mengekspos SDK Obj-C IronSky ke Swift.
+// RiskManage.xcframework tidak punya Swift module map, jadi `import RiskManage`
+// tidak bekerja. Import umbrella header-nya di sini dan pakai `RiskStub` di Swift.
+
+#import &lt;RiskManage/RiskStub.h&gt;</code></pre>
+            Lalu Build Settings &rarr; Objective-C Bridging Header, isi path file di atas.</li>
+
+          <li><h4>File konfigurasi key <span class="badge">file baru</span></h4>
+            <div class="fname">IronSkyConfig.swift</div>
+<pre><code class="lang-swift" data-new>import Foundation
+
+enum IronSkyConfig {
+    // iOS license key — GANTI dengan key aplikasi Anda.
+    // (contoh ini App ID 1142 = demo SecIron)
+    static let key = "+a88XBOU/bvfk6al7SlieiPs/EhZvkv9LxTxA2ZY7lAHBXCb9Qs6p5O5..." // (dipotong)
+    static let demoUserID = "user_id_ios_swift"
+}</code></pre>
+          </li>
+
+          <li><h4>AppDelegate — baris hijau = tambahan</h4>
+            <div class="fname">AppDelegate.swift</div>
+<pre><code class="lang-swift">import UIKit
+»// RiskStub berasal dari bridging header (framework tanpa Swift module map).
+
+@main
+class AppDelegate: UIResponder, UIApplicationDelegate {
+
+    var window: UIWindow?
+
+    func application(
+        _ application: UIApplication,
+        didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
+    ) -&gt; Bool {
+
+»        RiskStub.enableAppsecLog()          // verbose log (diagnostik)
+»        registerSecurityEventCallback()     // 1. pasang callback sebelum init
+»        RiskStub.initAppsecEverisk(IronSkyConfig.key)   // 2. init
+»        setUserID(IronSkyConfig.demoUserID) // 3. set user id
+
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = ViewController()
+        window.makeKeyAndVisible()
+        self.window = window
+        return true
+    }
+
+»    // Menerima setiap event risiko dari SDK.
+»    private func registerSecurityEventCallback() {
+»        RiskStub.registerService { data, modularType in
+»            NSLog("IronSkyDemo event [\(modularType.rawValue)]: \(String(describing: data))")
+»        }
+»    }
+
+»    // Set user id kustom; boleh dipanggil lagi kapan saja untuk update.
+»    func setUserID(_ userId: String) {
+»        RiskStub.setUserID(userId)
+»    }
+}</code></pre>
+          </li>
+
+          <li><h4>Run dan Console Xcode (<span class="kbd">Shift+Cmd+Y</span>, cari "IronSky")</h4>
+<pre><code class="lang-bash">IronSkyDemo: initAppsecEverisk called, sdkVersion=everisk iOS5.12.0
+IronSkyDemo: setUserID(user_id_ios_swift) OK; udid=...
+IronSkyDemo event [22]: {... "eventId": "1142###...event_high_risk_emulator_ios" ...}</code></pre>
+            Device tampil di dashboard dengan user id <code>user_id_ios_swift</code>.</li>
+        </ol>
+        <div class="note">Project ini dapat digenerate cepat via <code>xcodegen generate</code> dari <code>project.yml</code>
+        yang otomatis meng-embed xcframework, bundle, dan bridging header.</div>
+      </div>
+    </section>
+
+    <section id="temuan">
+      <h2>Temuan Penting</h2>
+      <div class="card"><h4>iOS wajib bridging header</h4>
+        <p style="margin:0;color:var(--muted)">Framework tanpa Swift module map membuat <code>import RiskManage</code> gagal.
+        Gunakan <code>#import &lt;RiskManage/RiskStub.h&gt;</code> di bridging header.</p></div>
+      <div class="card"><h4>Urutan: register dan setUserId sebelum init</h4>
+        <p style="margin:0;color:var(--muted)">Di React Native, <code>registerService</code> setelah init mengembalikan
+        <code>false</code> sehingga pop-up hilang. Set user id sebelum init agar dashboard mencatatnya sejak upload pertama.</p></div>
+      <div class="card"><h4>Flutter/Android: pin NDK</h4>
+        <p style="margin:0;color:var(--muted)">NDK default Flutter dapat corrupt (<code>source.properties</code> hilang).
+        Solusi: <code>ndkVersion = "27.1.12297006"</code>.</p></div>
+      <div class="card"><h4>Waspada storage emulator saat RN</h4>
+        <p style="margin:0;color:var(--muted)"><code>adb install</code> dapat gagal senyap (<code>INSUFFICIENT_STORAGE</code>)
+        untuk APK RN debug yang besar sehingga emulator menjalankan APK lama. Pastikan output install <code>Success</code>.</p></div>
+    </section>
+
+    <section id="status">
+      <h2>Status Verifikasi</h2>
+      <p class="lead">Hasil menjalankan kode secara nyata di emulator Android dan simulator iOS.</p>
+      <table>
+        <thead><tr><th>Framework</th><th>init</th><th>setUserId ke dashboard</th><th>Pop-up risiko</th></tr></thead>
+        <tbody>
+          <tr><td>Android — Kotlin</td><td class="yes">true</td><td class="yes">Ya</td><td class="yes">Ya</td></tr>
+          <tr><td>Android — Java</td><td class="yes">true</td><td class="yes">Ya</td><td class="yes">Ya</td></tr>
+          <tr><td>Flutter (Android)</td><td class="yes">true</td><td class="yes">Ya</td><td class="yes">Ya</td></tr>
+          <tr><td>React Native (0.86)</td><td class="yes">true</td><td class="yes">Ya</td><td class="yes">Ya</td></tr>
+          <tr><td>iOS — Swift</td><td class="yes">true</td><td class="yes">Ya</td><td class="yes">Ya</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="payload">
+      <h2>Referensi Event Payload</h2>
+      <p>Contoh <code>result</code>/<code>data</code> sebuah risk event (field bervariasi per event):</p>
+<pre><code class="lang-json">{
+  "datatype": "riskevent",
+  "key": "event_unofficial_source",
+  "name": "Unofficial source",
+  "riskLevel": "medium",
+  "responseType": 1,
+  "alerttitle": "Unofficial Installation Source",
+  "alertmsg": "Beware: APP carries risks. Use cautiously.",
+  "buttonMsg": "Close",
+  "eventId": "1141###<udid>###<ts>###<n>###event_unofficial_source"
+}</code></pre>
+      <div class="note"><code>responseType:1</code> berarti SDK menampilkan pop-up. <code>eventId</code> diawali <code>appId</code>
+      App ID aplikasi Anda (pada contoh ini 1141 Android / 1142 iOS = demo), menandakan key mana yang dipakai. Payload upload ke server juga membawa
+      <code>"user_udid"</code> berisi user id yang di-set.</div>
+    </section>
+
+    <section id="faq">
+      <h2>FAQ</h2>
+      <h4><code>initAppsecEverisk</code> mengembalikan <code>false</code>?</h4>
+      <p style="color:var(--muted)">Key salah atau package/bundle id tidak cocok dengan yang didaftarkan SecIron.</p>
+      <h4>Error <code>no such module 'RiskManage'</code> di iOS?</h4>
+      <p style="color:var(--muted)">Bridging header belum di-set. Isi <code>#import &lt;RiskManage/RiskStub.h&gt;</code> dan set
+      Build Settings &rarr; Objective-C Bridging Header. Jangan gunakan <code>import RiskManage</code>.</p>
+      <h4>Pop-up tidak muncul di React Native?</h4>
+      <p style="color:var(--muted)">Pastikan <code>registerService</code> dipanggil sebelum <code>initAppsecEverisk</code>
+      (cek log <code>attached: true</code> dan <code>callbacks:1</code>), dan pastikan APK benar-benar terinstal (<code>Success</code>).</p>
+      <h4>User id tidak muncul di dashboard?</h4>
+      <p style="color:var(--muted)">Panggil <code>setUserId</code> sebelum init agar upload pertama sudah membawa user id.</p>
+      <h4>File Swift config terlihat di class lain tanpa import?</h4>
+      <p style="color:var(--muted)">Ya. Semua file <code>.swift</code> dalam target yang sama berbagi namespace. Syaratnya file
+      masuk Target Membership (Compile Sources) dan tidak <code>private</code>.</p>
+    </section>
+
+    <div class="foot">
+      IronSky SDK — Manual Integration Knowledge Bank. Disusun dari IronSky SDK Monitoring Integration Guide (V4)
+      dan diverifikasi terhadap binary SDK nyata. Panduan langkah per framework juga tersedia pada file
+      <code>LANGKAH.md</code> di tiap folder.
+    </div>
+  </main>
+</div>
+
+<script>
+  function showTab(id){
+    document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active')});
+    document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active')});
+    var panel=document.getElementById('p-'+id); if(panel)panel.classList.add('active');
+    var tab=document.querySelector('.tab[data-tab="'+id+'"]'); if(tab)tab.classList.add('active');
+  }
+
+  var KW=/\b(package|import|class|interface|object|companion|fun|val|var|const|override|private|public|protected|internal|final|static|abstract|void|boolean|int|double|float|long|String|return|if|else|when|for|while|in|is|as|this|super|new|try|catch|finally|throw|throws|extends|implements|func|let|struct|enum|guard|defer|await|async|function|export|default|typealias|lateinit|suspend)\b/g;
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function hlLine(line, lang, st){
+    var code = esc(line), store=[];
+    function stash(cls,txt){store.push('<span class="'+cls+'">'+txt+'</span>');return ''+(store.length-1)+'';}
+    if(st.inBlock){
+      var e=code.indexOf('*/');
+      if(e===-1) return '<span class="tok-c">'+code+'</span>';
+      code = stash('tok-c', code.slice(0,e+2)) + code.slice(e+2); st.inBlock=false;
+    }
+    code = code.replace(/\/\*[\s\S]*?\*\//g,function(m){return stash('tok-c',m);});
+    var o=code.indexOf('/*');
+    if(o!==-1){ code = code.slice(0,o)+stash('tok-c',code.slice(o)); st.inBlock=true; }
+    code = code.replace(/"([^"\\]|\\.)*"|'([^'\\]|\\.)*'/g,function(m){return stash('tok-s',m);});
+    if(lang!=='xml') code = code.replace(/\/\/.*/g,function(m){return stash('tok-c',m);});
+    if(/(groovy|bash|props|yaml)/.test(lang)) code = code.replace(/#.*/g,function(m){return stash('tok-c',m);});
+    if(lang==='xml') code = code.replace(/&lt;\/?[\w.:-]+/g,function(m){return stash('tok-k',m);});
+    code = code.replace(/@\w+/g,function(m){return stash('tok-f',m);});
+    code = code.replace(KW,function(m){return stash('tok-k',m);});
+    code = code.replace(/\b(true|false|null|nil|YES|NO)\b/g,function(m){return stash('tok-n',m);});
+    code = code.replace(/(\d+)/g,function(_,i){return store[i];});
+    return code;
+  }
+  document.querySelectorAll('code[class*="lang-"]').forEach(function(el){
+    var m=el.className.match(/lang-(\w+)/); var lang=m?m[1]:'';
+    var allNew=el.hasAttribute('data-new');
+    var raw=el.textContent.replace(/\n+$/,'');
+    var lines=raw.split('\n'), st={inBlock:false};
+    el.innerHTML = lines.map(function(line){
+      var add=allNew;
+      if(line.charAt(0)==='»'){ add=true; line=line.slice(1); }
+      var h=hlLine(line, lang, st);
+      return '<span class="ln'+(add?' add':'')+'">'+(h===''?' ':h)+'</span>';
+    }).join('');
+  });
+
+  document.querySelectorAll('pre').forEach(function(pre){
+    var b=document.createElement('button'); b.className='copy'; b.textContent='Copy';
+    b.onclick=function(){
+      var code=pre.querySelector('code');
+      navigator.clipboard.writeText(code.innerText).then(function(){
+        b.textContent='Tersalin'; setTimeout(function(){b.textContent='Copy';},1400);
+      });
+    };
+    pre.appendChild(b);
+  });
+
+  var secs=[].slice.call(document.querySelectorAll('section'));
+  var links=[].slice.call(document.querySelectorAll('.nav a'));
+  window.addEventListener('scroll',function(){
+    var y=window.scrollY+120, cur='';
+    secs.forEach(function(s){ if(s.offsetTop<=y) cur=s.id; });
+    links.forEach(function(l){
+      l.style.color=''; l.style.background='';
+      if(l.getAttribute('href')==='#'+cur){ l.style.color='var(--text)'; l.style.background='var(--bg-soft)'; }
+    });
+  });
+</script>
+</body>
+</html>
